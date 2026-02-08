@@ -1,0 +1,20 @@
+newsboy
+*.exe
+
+*.test
+*.out
+*.prof
+
+.idea/
+.vscode/
+*.swp
+*.swo
+
+.DS_Store
+Thumbs.db
+
+# 프로젝트 출력물 (스크래핑 결과, 재작성 결과)
+output/
+
+# 설정 파일 (개인 환경마다 다를 수 있음)
+.newsboy.yaml
