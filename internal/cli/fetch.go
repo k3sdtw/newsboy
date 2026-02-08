@@ -90,5 +90,5 @@ func confirmPrompt(question string) bool {
 	answer, _ := reader.ReadString('\n')
 	answer = strings.TrimSpace(strings.ToLower(answer))
 
-	return answer == "y" || answer == "yes"
+	return answer == "" || answer == "y" || answer == "yes"
 }
