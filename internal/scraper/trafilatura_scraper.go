@@ -42,12 +42,17 @@ func (t *TrafilaturaScraper) Scrape(articleURL string) (*ScrapedArticle, error) 
 
 	defer resp.Body.Close()
 
+	doc, err := html.Parse(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse html: %w", err)
+	}
+
 	parsedURL, err := url.Parse(articleURL)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse URL: %w", err)
 	}
 
-	result, err := trafilatura.Extract(resp.Body, trafilatura.Options{
+	result, err := trafilatura.ExtractDocument(doc, trafilatura.Options{
 		OriginalURL:    parsedURL,
 		EnableFallback: true,
 		IncludeImages:  true,
