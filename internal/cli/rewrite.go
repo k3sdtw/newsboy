@@ -10,6 +10,7 @@ import (
 
 	"newsboy/internal/config"
 	"newsboy/internal/formatter"
+	"newsboy/internal/prompt"
 	"newsboy/internal/rewriter"
 	"newsboy/internal/storage"
 )
@@ -69,7 +70,7 @@ func runRewrite(cmd *cobra.Command, args []string) error {
 	preview := truncateContent(rewritten.Content, 300)
 	fmt.Printf("  Preview:\n  %s...\n\n", preview)
 
-	if !confirmPrompt("Save this rewritten article?") {
+	if !prompt.Confirm("Save this rewritten article?") {
 		fmt.Println("Cancelled.")
 		return nil
 	}

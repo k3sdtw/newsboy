@@ -1,13 +1,11 @@
 package cli
 
 import (
-	"bufio"
 	"fmt"
-	"os"
-	"strings"
 	"time"
 
 	"newsboy/internal/config"
+	"newsboy/internal/prompt"
 	"newsboy/internal/scraper"
 	"newsboy/internal/storage"
 
@@ -49,7 +47,7 @@ func runFetch(cmd *cobra.Command, args []string) error {
 	fmt.Printf("  Length: %d characters\n", len([]rune(article.Content)))
 	fmt.Printf("  Preview:\n  %s...\n\n", preview)
 
-	if !confirmPrompt("Proceed with saving this article?") {
+	if !prompt.Confirm("Proceed with saving this article?") {
 		fmt.Println("Cancelled.")
 		return nil
 	}
@@ -80,15 +78,4 @@ func truncateContent(content string, maxLen int) string {
 		return content
 	}
 	return string(runes[:maxLen])
-}
-
-func confirmPrompt(question string) bool {
-	reader := bufio.NewReader(os.Stdin)
-
-	fmt.Printf("? %s [Y/n] ", question)
-
-	answer, _ := reader.ReadString('\n')
-	answer = strings.TrimSpace(strings.ToLower(answer))
-
-	return answer == "" || answer == "y" || answer == "yes"
 }
