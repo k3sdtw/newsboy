@@ -8,5 +8,5 @@ type RewrittenArticle struct {
 }
 
 type ArticleRewriter interface {
-	Rewrite(title string, content string) (*RewrittenArticle, error)
+	Rewrite(title string, content string, imageURLs []string) (*RewrittenArticle, error)
 }

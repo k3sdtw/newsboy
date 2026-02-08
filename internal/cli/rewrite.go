@@ -37,16 +37,15 @@ func runRewrite(cmd *cobra.Command, args []string) error {
 	}
 
 	fileStorage := storage.NewFileStorage(cfg.OutputDir)
-	rawContent, err := fileStorage.LoadRawArticle(filePath)
+	rawHTML, metadata, err := fileStorage.LoadRawArticle(filePath)
 	if err != nil {
 		return fmt.Errorf("failed to load raw article: %w", err)
 	}
 
 	baseName := filepath.Base(filePath)
-	titleFromFile := strings.TrimSuffix(baseName, filepath.Ext(baseName))
 
 	fmt.Printf("[1/4] Loaded raw article: %s\n", baseName)
-	fmt.Printf("  Length: %d characters\n\n", len([]rune(rawContent)))
+	fmt.Printf("  Length: %d characters\n\n", len([]rune(rawHTML)))
 
 	var articleRewriter rewriter.ArticleRewriter
 
@@ -62,7 +61,7 @@ func runRewrite(cmd *cobra.Command, args []string) error {
 	fmt.Printf("[2/4] Rewriting in Long Black style...\n")
 	fmt.Printf("  Provider: %s | Model: %s\n\n", cfg.Provider.Name, cfg.Provider.Model)
 
-	rewritten, err := articleRewriter.Rewrite(titleFromFile, rawContent)
+	rewritten, err := articleRewriter.Rewrite(metadata.Title, rawHTML, metadata.ImageURLs)
 	if err != nil {
 		return fmt.Errorf("failed to rewrite article: %w", err)
 	}
@@ -78,8 +77,8 @@ func runRewrite(cmd *cobra.Command, args []string) error {
 	markdownContent := formatter.FormatMarkdown(formatter.MarkdownArticle{
 		Title:       rewritten.Title,
 		Content:     rewritten.Content,
-		SourceURL:   rewritten.SourceURL,
-		SourceTitle: rewritten.SourceTitle,
+		SourceURL:   metadata.SourceURL,
+		SourceTitle: metadata.Title,
 	})
 
 	mdFilename := strings.TrimSuffix(baseName, filepath.Ext(baseName)) + ".md"

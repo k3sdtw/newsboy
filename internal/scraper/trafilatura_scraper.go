@@ -1,6 +1,7 @@
 package scraper
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"net/http"
@@ -8,6 +9,7 @@ import (
 	"time"
 
 	"github.com/markusmobius/go-trafilatura"
+	"golang.org/x/net/html"
 )
 
 type TrafilaturaScraper struct {
@@ -41,22 +43,58 @@ func (t *TrafilaturaScraper) Scrape(articleURL string) (*ScrapedArticle, error) 
 	defer resp.Body.Close()
 
 	parsedURL, err := url.Parse(articleURL)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse URL: %w", err)
+	}
+
 	result, err := trafilatura.Extract(resp.Body, trafilatura.Options{
 		OriginalURL:    parsedURL,
 		EnableFallback: true,
+		IncludeImages:  true,
 	})
-
 	if err != nil {
 		return nil, fmt.Errorf("failed to extract article: %w", err)
 	}
 
+	var htmlBuf bytes.Buffer
+	if result.ContentNode != nil {
+		html.Render(&htmlBuf, result.ContentNode)
+	}
+
 	metadata := result.Metadata
 
+	var imageURLs []string
+	if result.ContentNode != nil {
+		imageURLs = extractImageURLs(result.ContentNode)
+	}
+
 	return &ScrapedArticle{
-		Title:    metadata.Title,
-		Author:   metadata.Author,
-		SiteName: metadata.Sitename,
-		Content:  result.ContentText,
-		URL:      articleURL,
+		Title:         metadata.Title,
+		Author:        metadata.Author,
+		SiteName:      metadata.Sitename,
+		Content:       result.ContentText,
+		ContentHTML:   htmlBuf.String(),
+		FeaturedImage: metadata.Image,
+		ImageURLs:     imageURLs,
+		URL:           articleURL,
 	}, nil
+}
+
+func extractImageURLs(node *html.Node) []string {
+	var urls []string
+	var walk func(*html.Node)
+	walk = func(n *html.Node) {
+		if n.Type == html.ElementNode && n.Data == "img" {
+			for _, attr := range n.Attr {
+				if attr.Key == "src" && attr.Val != "" {
+					urls = append(urls, attr.Val)
+				}
+			}
+		}
+		for child := n.FirstChild; child != nil; child = child.NextSibling {
+			walk(child)
+		}
+	}
+	walk(node)
+	return urls
 }

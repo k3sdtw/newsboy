@@ -27,15 +27,24 @@ const systemPrompt = `당신은 기술 콘텐츠를 "Long Black" 스타일로 �
 - 소제목은 ## 사용
 - 코드가 포함된 경우 코드 블록 유지`
 
-func BuildRewritePrompt(title string, content string) string {
+func BuildRewritePrompt(title string, content string, imageURLs []string) string {
+	imageSection := ""
+	if len(imageURLs) > 0 {
+		imageSection = "\n\n## 본문에 포함된 이미지\n"
+		for i, url := range imageURLs {
+			imageSection += fmt.Sprintf("%d. %s\n", i+1, url)
+		}
+		imageSection += "\n 위 이미지들을 재작성된 글의 적절한 위치에 마크다운 이미지 문법 (![설명](URL))으로 배치"
+	}
+
 	return fmt.Sprintf(`아래 기술 아티클을 Long Black 스타일로 완전히 재작성해주세요.
 
 ## 원문 제목
 %s
 
 ## 원문 내용
-%s
+%s%s
 
 위 내용을 기반으로 새로운 제목과 함께 재작성해주세요.
-첫 줄에 제목을 # 헤딩으로 작성하고, 그 아래에 본문을 작성해주세요.`, title, content)
+첫 줄에 제목을 # 헤딩으로 작성하고, 그 아래에 본문을 작성해주세요.`, title, content, imageSection)
 }

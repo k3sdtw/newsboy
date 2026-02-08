@@ -29,8 +29,8 @@ func NewOllamaRewriter(host string, model string) (*OllamaRewriter, error) {
 	}, nil
 }
 
-func (o *OllamaRewriter) Rewrite(title string, content string) (*RewrittenArticle, error) {
-	userPrompt := BuildRewritePrompt(title, content)
+func (o *OllamaRewriter) Rewrite(title string, content string, imageURLs []string) (*RewrittenArticle, error) {
+	userPrompt := BuildRewritePrompt(title, content, imageURLs)
 
 	req := &api.ChatRequest{
 		Model: o.model,
@@ -58,7 +58,6 @@ func (o *OllamaRewriter) Rewrite(title string, content string) (*RewrittenArticl
 
 	fullResponse := responseBuilder.String()
 
-	// 응답에서 제목 추출 (첫 번째 # 헤딩)
 	rewrittenTitle := extractMarkdownTitle(fullResponse)
 
 	return &RewrittenArticle{

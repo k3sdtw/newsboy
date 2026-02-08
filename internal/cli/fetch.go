@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"newsboy/internal/config"
 	"newsboy/internal/scraper"
@@ -54,7 +55,15 @@ func runFetch(cmd *cobra.Command, args []string) error {
 	}
 
 	fileStorage := storage.NewFileStorage(cfg.OutputDir)
-	savedPath, err := fileStorage.SaveRawArticle(article.Title, article.Content)
+	savedPath, err := fileStorage.SaveRawArticle(article.Title, article.ContentHTML, storage.ArticleMetadata{
+		Title:         article.Title,
+		Author:        article.Author,
+		SiteName:      article.SiteName,
+		FeaturedImage: article.FeaturedImage,
+		ImageURLs:     article.ImageURLs,
+		SourceURL:     article.URL,
+		ScrapedAt:     time.Now().Format("2006-01-02 15:04:05"),
+	})
 	if err != nil {
 		return fmt.Errorf("failed to save article: %w", err)
 	}
@@ -66,7 +75,6 @@ func runFetch(cmd *cobra.Command, args []string) error {
 }
 
 func truncateContent(content string, maxLen int) string {
-	// []rune 변환: 바이트 → 유니코드 코드포인트 단위
 	runes := []rune(content)
 	if len(runes) <= maxLen {
 		return content
